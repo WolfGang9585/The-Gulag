@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<title>THE GULAG</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="/manifest.json">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<style>
+:root{ --green:#39FF14; --purple:#BC13FE; --bg:#000; --fg:#e8e8e8; }
+*{box-sizing:border-box} body{margin:0;min-height:100vh;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;display:flex;align-items:center;justify-content:center}
+.card{width:min(1080px,96vw);padding:28px;border:1px solid #1a1a1a;border-radius:16px;background:
+  radial-gradient(1200px 600px at -10% -10%, rgba(188,19,254,.12), transparent 60%),
+  radial-gradient(1200px 600px at 110% 110%, rgba(57,255,20,.12), transparent 60%), #050505}
+.logo{display:block;margin:0 auto 14px;max-width:160px}
+h1{margin:6px 0 6px;font-size:28px;text-align:center;letter-spacing:.25px}
+.tag{display:block;text-align:center;margin:0 0 16px;color:#bbb}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.panel{padding:16px;border:1px solid #262626;border-radius:12px;background:#0b0b0b}
+label{display:block;margin:6px 0 4px} input{width:100%;padding:10px;border-radius:10px;border:1px solid #333;background:#0a0a0a;color:#eee}
+button,.btn{padding:10px 14px;border-radius:10px;border:1px solid #2a2a2a;color:#111;background:linear-gradient(90deg,var(--green),var(--purple));font-weight:700;cursor:pointer;text-decoration:none;display:inline-block}
+ul{margin:8px 0 0 18px} li{margin:4px 0}
+.kpi{display:flex;gap:12px;flex-wrap:wrap;margin:0 0 10px;justify-content:center}
+.kpi .chip{padding:8px 10px;border:1px solid #262626;border-radius:999px;background:#0b0b0b}
+footer{margin-top:16px;text-align:center;font-size:12px;opacity:.7}
+@media(max-width:720px){ .grid{grid-template-columns:1fr} }
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+small a{color:#aaa}
+</style>
+</head><body>
+<main class="card">
+  <img class="logo" src="/icon-512.png" alt="THE GULAG logo">
+  <h1>THE GULAG</h1>
+  <span class="tag">Where Misfits Become Legends</span>
+
+  <div class="kpi">
+    <div class="chip">Logged in: <b id="who">Guest</b></div>
+    <div class="chip">Points: <b id="pts">—</b></div>
+    <div class="chip"><a id="loginBtn" class="btn" href="/auth/login">Login with Discord</a> <button id="logoutBtn" style="display:none">Logout</button></div>
+  </div>
+
+  <div class="grid">
+    <section class="panel">
+      <h3>Redeem</h3>
+      <label>Item</label><input id="item" placeholder="Discord Nitro">
+      <label>Cost (points)</label><input id="cost" type="number" min="1" value="10">
+      <button id="redeem">Request Redeem</button>
+      <ul id="myredeems"></ul>
+    </section>
+
+    <section class="panel">
+      <h3>Leaderboard</h3>
+      <ul id="board"></ul>
+    </section>
+  </div>
+
+  <section class="panel" style="margin-top:16px">
+    <h3>Links</h3>
+    <div class="row">
+      <a class="btn" href="/store.html">Rewards Store</a>
+      <a class="btn" href="/topup.html">Buy Points</a>
+      <a class="btn" href="/health" target="_blank">Health</a>
+      <a class="btn" href="#" id="install">Install App</a>
+    </div>
+    <p><small>Admins can credit points via Stripe webhooks or the admin API. See README.</small></p>
+  </section>
+
+  <footer>© THE GULAG</footer>
+</main>
+<script>
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('/service-worker.js').catch(()=>{});
+
+// UI helpers
+function setUser(u){
+  const who=document.getElementById('who'), login=document.getElementById('loginBtn'), logout=document.getElementById('logoutBtn');
+  if(u){ who.textContent = u.username; login.style.display='none'; logout.style.display='inline-block'; }
+  else { who.textContent = 'Guest'; login.style.display='inline-block'; logout.style.display='none'; }
+}
+async function refresh(){
+  const me=await fetch('/api/me').then(r=>r.json()).catch(()=>({user:null}));
+  setUser(me.user);
+  if(me.user){
+    const p=await fetch('/api/points/'+encodeURIComponent(me.user.id)).then(r=>r.json()).catch(()=>({points:0}));
+    document.getElementById('pts').textContent = p.points ?? 0;
+    const red=await fetch('/api/my-redeems').then(r=>r.json()).catch(()=>[]);
+    document.getElementById('myredeems').innerHTML = red.length? red.map(r=>`<li>[${r.status}] ${r.item} - ${r.cost}pts (id: ${r.id})</li>`).join('') : '<li>No requests yet</li>';
+  }
+  const board=await fetch('/api/leaderboard').then(r=>r.json()).catch(()=>[]);
+  document.getElementById('board').innerHTML = board.length? board.map((r,i)=>`<li>#${i+1} ${r.username} — ${r.points} pts</li>`).join('') : '<li>No data yet</li>';
+}
+document.getElementById('redeem').onclick=async()=>{
+  const item=document.getElementById('item').value.trim(), cost=Number(document.getElementById('cost').value);
+  if(!item||!cost) return alert('Enter item and cost');
+  const res=await fetch('/api/redeem',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({item,cost})}).then(r=>r.json());
+  if(res.success){ alert('Requested: '+res.id); refresh(); } else { alert(res.error||'Error'); }
+};
+document.getElementById('logoutBtn').onclick=async()=>{ await fetch('/auth/logout',{method:'POST'}); location.reload(); };
+document.getElementById('install').onclick=()=>{ alert('iPhone: Share → Add to Home Screen\nAndroid: Chrome → Install App'); };
+refresh();
+</script>
+</body></html>

@@ -1,0 +1,92 @@
+[
+  {
+    "id": "nitro_1m",
+    "name": "Discord Nitro \u2014 1 Month",
+    "cost": 10,
+    "desc": "One month of Discord Nitro."
+  },
+  {
+    "id": "nitro_3m",
+    "name": "Discord Nitro \u2014 3 Months",
+    "cost": 25,
+    "desc": "Three months of Discord Nitro."
+  },
+  {
+    "id": "nitro_12m",
+    "name": "Discord Nitro \u2014 12 Months",
+    "cost": 90,
+    "desc": "One year of Discord Nitro."
+  },
+  {
+    "id": "steam_20",
+    "name": "Steam Gift Card $20",
+    "cost": 20,
+    "desc": "Digital Steam code."
+  },
+  {
+    "id": "steam_50",
+    "name": "Steam Gift Card $50",
+    "cost": 50,
+    "desc": "Digital Steam code."
+  },
+  {
+    "id": "steam_100",
+    "name": "Steam Gift Card $100",
+    "cost": 100,
+    "desc": "Digital Steam code."
+  },
+  {
+    "id": "psn_20",
+    "name": "PlayStation Store $20",
+    "cost": 20,
+    "desc": "Digital PSN code."
+  },
+  {
+    "id": "psn_50",
+    "name": "PlayStation Store $50",
+    "cost": 50,
+    "desc": "Digital PSN code."
+  },
+  {
+    "id": "xbox_25",
+    "name": "Xbox Gift Card $25",
+    "cost": 25,
+    "desc": "Digital Xbox code."
+  },
+  {
+    "id": "amazon_25",
+    "name": "Amazon Gift Card $25",
+    "cost": 25,
+    "desc": "Digital claim code."
+  },
+  {
+    "id": "merch_25",
+    "name": "Team Merch Credit $25",
+    "cost": 25,
+    "desc": "Redeemable toward team merch."
+  },
+  {
+    "id": "merch_50",
+    "name": "Team Merch Credit $50",
+    "cost": 50,
+    "desc": "Redeemable toward team merch."
+  },
+  {
+    "id": "coach_1",
+    "name": "1\u2011on\u20111 Coaching (60 min)",
+    "cost": 40,
+    "desc": "Session with a coach."
+  },
+  {
+    "id": "tour_fee",
+    "name": "Tournament Entry Fee Credit",
+    "cost": 35,
+    "desc": "Applied to a tournament entry."
+  },
+  {
+    "id": "badge_premium",
+    "name": "Premium Badge (Profile)",
+    "cost": 15,
+    "desc": "Special badge on your profile."
+  }
+]

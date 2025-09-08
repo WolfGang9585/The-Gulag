@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<title>THE GULAG — Buy Points</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="/manifest.json">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<style>
+:root{ --green:#39FF14; --purple:#BC13FE; --bg:#000; --fg:#e8e8e8; }
+*{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.header{position:sticky;top:0;background:#050505;border-bottom:1px solid #1a1a1a;padding:12px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.header a{color:var(--fg);text-decoration:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;padding:16px}
+.card{border:1px solid #262626;border-radius:14px;background:#0b0b0b;padding:14px;display:flex;flex-direction:column;justify-content:space-between}
+.card h3{margin:6px 0 8px;font-size:18px}
+.card p{margin:0 0 10px;color:#ccc}
+.price{font-weight:700;margin-bottom:10px}
+.btn{padding:10px 14px;border-radius:10px;border:1px solid #2a2a2a;color:#111;background:linear-gradient(90deg,var(--green),var(--purple));font-weight:700;cursor:pointer;text-decoration:none;display:inline-block;text-align:center}
+.kpi{margin-left:auto;opacity:.8}
+</style>
+</head><body>
+<div class="header">
+  <a href="/front-end.html">← Dashboard</a>
+  <div class="kpi">Logged in: <b id="who">Guest</b> · Points: <b id="pts">—</b></div>
+</div>
+
+<section class="grid" id="list"></section>
+
+<script>
+async function api(p, opt){ return await fetch(p, opt).then(r=>r.json()); }
+async function init(){
+  const me = await api('/api/me').catch(()=>({user:null}));
+  const who=document.getElementById('who'), pts=document.getElementById('pts');
+  if(!me.user){ who.textContent='Guest'; pts.textContent='—'; alert('Please log in on the Dashboard first.'); return; }
+  who.textContent=me.user.username;
+  const p = await api('/api/points/'+encodeURIComponent(me.user.id)); pts.textContent = p.points ?? 0;
+
+  const data = await fetch('/topups.json').then(r=>r.json()).catch(()=>[]);
+  const grid=document.getElementById('list');
+
+  function card(t){ const d=document.createElement('div'); d.className='card';
+    d.innerHTML=`<div><h3>${t.name}</h3><p>${t.desc||''}</p><div class="price">$${(t.amount_cents/100).toFixed(2)}</div></div>
+                 <button class="btn" data-amt="${t.amount_cents}">Buy</button>`; return d; }
+
+  data.forEach(t=> grid.appendChild(card(t)));
+  grid.addEventListener('click', async e=>{
+    const btn=e.target.closest('button.btn'); if(!btn) return;
+    const amount = Number(btn.dataset.amt);
+    const res = await api('/create-checkout', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ amount_cents: amount })});
+    if(res.url){ location.href = res.url; } else { alert('Error starting checkout'); console.log(res); }
+  });
+}
+init();
+</script>
+</body></html>

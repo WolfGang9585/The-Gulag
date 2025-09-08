@@ -1,0 +1,20 @@
+[
+  {
+    "id": "pt_500",
+    "name": "Buy 5 Points",
+    "amount_cents": 500,
+    "desc": "Quick boost for small redeems."
+  },
+  {
+    "id": "pt_1000",
+    "name": "Buy 10 Points",
+    "amount_cents": 1000,
+    "desc": "Great for Nitro (1m)."
+  },
+  {
+    "id": "pt_2500",
+    "name": "Buy 25 Points",
+    "amount_cents": 2500,
+    "desc": "Best value for bigger rewards."
+  }
+]
